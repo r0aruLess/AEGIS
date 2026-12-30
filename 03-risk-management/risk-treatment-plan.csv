@@ -1,0 +1,9 @@
+Risk_ID,Threat_Summary,Treatment_Strategy,Specific_Remediation_Actions,Responsible_Owner,Budget_USD,Target_Completion_Date,Review_Frequency,Approval_Status
+RSK-01,Ransomware extortion on Aurora DB,Mitigate,"Enforce immutable S3 object-lock backups, CrowdStrike Falcon on EKS nodes, and multi-region DB replication.",SecOps & Incident Response Lead,15000,2026-06-30,Quarterly,Approved by CISO
+RSK-02,Privileged credential phishing,Mitigate,"Mandate phishing-resistant FIDO2 hardware keys (YubiKeys) for all 150 staff; disable SMS and voice OTP.",IT Operations & Identity Lead,8000,2026-05-30,Monthly,Approved by CISO
+RSK-03,Accidental public S3 bucket exposure,Mitigate,"Implement AWS SCP 'BlockPublicAccess' at Organization root and pre-commit checkov IaC scanner in CI/CD.",DevSecOps Engineer,3000,2026-05-30,Monthly,Approved by CISO
+RSK-04,Source code exfiltration or backdoor,Mitigate,"Require mandatory 2-person code review, signed Git commits, and blocking CodeQL security alerts.",Application Security Engineer,0,2026-05-15,Monthly,Approved by CISO
+RSK-05,Lost/stolen remote laptop session,Mitigate,"Enforce FileVault 2 XTS-AES 128, Kandji MDM automated 5-minute screen lock, and remote wipe capability.",IT Operations & Identity Lead,2500,2026-05-15,Quarterly,Approved by CISO
+RSK-06,Backup restoration drill timeout,Mitigate,"Reconfigure VPC peering route tables and automate monthly sandbox restoration testing with Slack alerts.",Head of Infrastructure & SRE,5000,2026-05-25,Monthly,Approved by CISO
+RSK-07,Third-party subprocessor breach,Transfer,"Enforce signed DPA with Standard Contractual Clauses (SCCs), maintain $5M cyber insurance policy with Chubb.",Lead GRC Analyst,22000,2026-06-30,Annually,Approved by General Counsel
+RSK-08,Regulatory retention non-compliance,Mitigate,"Deploy automated S3 Object Lifecycle tombstoning rules and API deletion workers for terminated accounts.",Data Protection Officer (DPO),4000,2026-06-15,Quarterly,Approved by CISO

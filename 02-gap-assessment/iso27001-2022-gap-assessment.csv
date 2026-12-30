@@ -1,0 +1,16 @@
+Control_ID,Theme,Control_Title,Implementation_Status,Maturity_Level,Evidence_Source,Identified_Gap,Remediation_Playbook
+A.5.1,Organizational,Policies for information security,PASSED,4 - Managed,Google Drive / Policy Portal,None - approved annually by CISO,Maintain annual review schedule
+A.5.7,Organizational,Threat intelligence,WARNING,2 - Defined,CISA KEV RSS / AWS GuardDuty,Lacks automated commercial threat feed ingest,Integrate AlienVault OTX with Datadog SIEM
+A.5.18,Organizational,Access rights,PASSED,4 - Managed,Okta SCIM / Identity Center,None - quarterly user access reviews enforced,Maintain quarterly entitlement recertification
+A.5.19,Organizational,Information security in supplier relationships,PASSED,3 - Standardized,TPRM Register / Jira Procurement,None - mandatory SIG Lite and DPA for all vendors,Conduct annual critical vendor reassessment
+A.7.1,Physical,Physical security perimeters,PASSED,4 - Managed,AWS SOC 2 Type II / MDM Screen Lock,None - 100% remote work covered by Kandji MDM,Enforce 5-minute screen lock timeout on all laptops
+A.7.11,Physical,Supporting utilities,EXEMPT,Not Applicable,AWS Artifact SOC 2 Report,Physical data center owned and operated by AWS,Inherit assurance from AWS SOC 2 Type II CC6.4
+A.7.12,Physical,Cabling security,EXEMPT,Not Applicable,AWS Artifact SOC 2 Report,Physical data center owned and operated by AWS,Inherit assurance from AWS SOC 2 Type II CC6.4
+A.8.5,Technological,Secure authentication,PASSED,5 - Optimized,Okta FIDO2 WebAuthn / YubiKey,None - phishing-resistant MFA enforced on 100% staff,Audit quarterly for any unauthorized MFA bypass rules
+A.8.8,Technological,Management of technical vulnerabilities,PASSED,4 - Managed,Trivy / Dependabot / AWS Inspector,None - critical CVEs patched within 7-day SLA,Maintain weekly automated container scan alerts
+A.8.10,Technological,Information deletion,WARNING,2 - Defined,PostgreSQL Deletion API,S3 cold storage archive cleanup requires manual ticket,Deploy automated S3 Object Lifecycle expiration rules
+A.8.12,Technological,Data leakage prevention,WARNING,2 - Defined,Kandji MDM / Google Workspace,Lacks content-aware DLP inspection in Slack,Deploy Nightfall DLP integration for Slack Enterprise
+A.8.13,Technological,Information backup,WARNING,3 - Standardized,AWS Aurora Automated Snapshots,Q1 restore drill timed out due to VPC security group rule,Fix VPC routing and re-execute automated sandbox restore
+A.8.20,Technological,Networks security,PASSED,4 - Managed,Terraform / Cloudflare WAF,None - zero public ingress to Aurora DB or internal services,Maintain shift-left Terraform IaC security scanning
+A.8.24,Technological,Use of cryptography,PASSED,5 - Optimized,AWS KMS Customer Managed Keys,None - AES-256 KMS enforced at rest; TLS 1.3 in transit,Annual KMS key rotation automated via AWS
+A.8.28,Technological,Secure coding,PASSED,4 - Managed,GitHub CodeQL / PR Reviews,None - mandatory 2-person code review and SAST in CI/CD,Enforce strict merge blockage on CodeQL High/Critical flaws

@@ -1,0 +1,46 @@
+name: Aegis GRC Engineering Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    # Run daily at 02:00 UTC for continuous compliance drift monitoring
+    - cron: '0 2 * * *'
+
+jobs:
+  compliance-audit:
+    name: Continuous GRC Audit & Controls Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Locked Dependencies
+        run: |
+          pip install uv
+          uv sync --locked
+
+      - name: Run Unit Test Suite (includes control catalog and OSCAL schema)
+        run: uv run python -m unittest discover -s tests -t .
+
+      - name: Execute Automated Continuous Compliance Checks
+        run: |
+          uv run python -m checks.github_check
+          uv run python -m checks.infrastructure_check
+          uv run python -m checks.terraform_check
+          uv run python -m backend.fair_engine
+
+      - name: Archive Cryptographic Evidence Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-evidence-bundle
+          path: evidence/*.json
+          retention-days: 90

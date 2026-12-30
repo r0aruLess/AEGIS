@@ -1,0 +1,27 @@
+{
+  "artifact_id": "EVD-20261122-180633-GITHUB_SEC_AUDIT",
+  "check_id": "GITHUB_SEC_AUDIT",
+  "timestamp": "2026-11-22T12:36:33.896907+00:00",
+  "status": "PASSED",
+  "summary": "Scanned repository for secrets and CI/CD policies. Secret findings: 0. Git hygiene: {'is_git_repository': False, 'has_gitignore': True, 'ci_cd_workflows_detected': True}.",
+  "sha256_fingerprint": "15f1477c85da68fba7a74e5c21dd4b4885c9e6f64928d1603dfb95ca397e408f",
+  "verified_by": "GitHub Security Check Engine",
+  "telemetry": {
+    "repository_path": "D:\\Code\\AEGIS-main",
+    "secret_findings_count": 0,
+    "secret_details": [],
+    "hygiene_metrics": {
+      "is_git_repository": false,
+      "has_gitignore": true,
+      "ci_cd_workflows_detected": true
+    },
+    "controls_evaluated": [
+      "A.8.4",
+      "A.8.25",
+      "A.8.28",
+      "A.8.32",
+      "A.5.3"
+    ],
+    "status": "PASSED"
+  }
+}

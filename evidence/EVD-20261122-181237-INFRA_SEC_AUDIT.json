@@ -1,0 +1,38 @@
+{
+  "artifact_id": "EVD-20261122-181237-INFRA_SEC_AUDIT",
+  "check_id": "INFRA_SEC_AUDIT",
+  "timestamp": "2026-11-22T12:42:37.187712+00:00",
+  "status": "PASSED",
+  "summary": "Infrastructure & Environment check completed. DB Integrity: PASSED. TLS Crypto: PASSED. Backup Posture: PASSED.",
+  "sha256_fingerprint": "addc694714f095c6781ea73a335c48873a4559d97be255c8361ec5d7febe881a",
+  "verified_by": "Infrastructure Security Check Engine",
+  "telemetry": {
+    "timestamp": "2026-11-22T12:42:37.182211+00:00",
+    "database_audit": {
+      "status": "PASSED",
+      "details": "ok"
+    },
+    "cryptographic_audit": {
+      "status": "PASSED",
+      "tls_versions": "TLS 1.2, TLS 1.3",
+      "strong_ciphers_count": 17,
+      "sample_cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "backup_audit": {
+      "status": "PASSED",
+      "retention_policy_verified": true,
+      "backup_targets": [
+        "D:\\Code\\AEGIS-main\\evidence",
+        "D:\\Code\\AEGIS-main\\backend"
+      ]
+    },
+    "controls_evaluated": [
+      "A.8.9",
+      "A.8.13",
+      "A.8.15",
+      "A.8.24",
+      "A.5.33"
+    ],
+    "status": "PASSED"
+  }
+}

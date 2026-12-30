@@ -1,0 +1,18 @@
+ISO_27001_2022_Control,Control_Title,SOC_2_Trust_Services_Criteria,NIST_CSF_v2_Function,NIST_CSF_v2_Subcategory,CloudSphere_Technical_Evidence
+A.5.1,Policies for information security,CC1.1,GV.PO,GV.PO-01,Master Information Security Policy approved annually by CISO
+A.5.3,Segregation of duties,CC2.1,GV.RR,GV.RR-02,GitHub Branch Protection requiring 2 reviewers; Okta separation
+A.5.15,Access rights,CC6.1,PR.AA,PR.AA-01,Okta Universal Directory least-privilege groups and Jira UARs
+A.5.19,Information security in supplier relationships,CC9.2,GV.SC,GV.SC-04,TPRM Register with executed DPAs and annual SOC 2 reviews
+A.6.1,Screening,CC1.4,PR.AT,PR.AT-01,Checkr background check verification records in BambooHR
+A.6.3,Information security awareness,CC2.2,PR.AT,PR.AT-02,KnowBe4 annual training completion logs (100% staff completion)
+A.6.7,Remote working,CC6.6,PR.AA,PR.AA-05,Kandji MDM configuration enforcing 5-min screen lock & FileVault
+A.8.5,Secure authentication,CC6.1,PR.AA,PR.AA-03,Okta FIDO2 WebAuthn (YubiKeys); SMS/voice OTP disabled globally
+A.8.7,Protection against malware,CC6.8,PR.DS,PR.DS-01,CrowdStrike Falcon EDR running across all EKS nodes and MacBooks
+A.8.8,Management of technical vulnerabilities,CC7.1,ID.RA,ID.RA-01,Trivy container scans and AWS Inspector automated weekly reports
+A.8.10,Information deletion,CC6.5,PR.DS,PR.DS-11,PostgreSQL Deletion API and S3 Object Lifecycle tombstoning
+A.8.12,Data leakage prevention,CC6.7,PR.DS,PR.DS-10,Kandji USB storage write-blocking; Google Workspace DLP
+A.8.13,Information backup,CC9.1,PR.DS,PR.DS-09,AWS Aurora daily automated snapshots with KMS encryption
+A.8.15,Logging,CC7.2,DE.AE,DE.AE-03,Multi-region AWS CloudTrail sent to Datadog SIEM; 365-day S3 retention
+A.8.20,Networks security,CC6.6,PR.IR,PR.IR-01,Terraform security groups; Aurora DB isolated in private VPC subnets
+A.8.24,Use of cryptography,CC6.1,PR.DS,PR.DS-02,AWS KMS Customer-Managed Keys (AES-256) at rest; TLS 1.3 in transit
+A.8.28,Secure coding,CC8.1,PR.PS,PR.PS-01,GitHub CodeQL static analysis; blocking PR security checks

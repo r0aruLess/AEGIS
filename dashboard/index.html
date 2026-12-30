@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aegis GRC Operations Console. Framework-aligned GRC engineering prototype for ISO/IEC 27001:2022, ISO/IEC 27701:2025, and ISO/IEC 42001:2023.">
+    <title>Aegis GRC</title>
+    <link rel="icon" href="assets/marker.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/light/style.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Runs before the first paint so a collapsed sidebar does not flash open. -->
+    <script>
+        if (localStorage.getItem("aegis-leftnav-collapsed") === "1") document.documentElement.classList.add("nav-collapsed");
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ===== SIDE MENU ===== -->
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+        <div class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true">A</span>
+            <span class="brand-name nav-text">AEGIS GRC</span>
+        </div>
+
+        <div class="sidebar-scroll">
+            <h2 class="nav-group nav-text">Quick Access</h2>
+            <button class="nav-item" data-view="overview" title="Overview">
+                <img src="assets/home.svg" alt=""><span class="nav-text">Overview</span>
+            </button>
+            <button class="nav-item" data-view="risk-register" title="Risk Register">
+                <i class="ph-light ph-grid-four"></i><span class="nav-text">Risk Register</span>
+            </button>
+            <button class="nav-item" data-view="fair-sim" title="FAIR Simulation">
+                <img src="assets/tradeview.svg" alt=""><span class="nav-text">FAIR Simulation</span>
+            </button>
+            <button class="nav-item" data-view="findings" title="Audit Findings">
+                <img src="assets/speaker.svg" alt=""><span class="nav-text">Audit Findings</span>
+                <span class="nav-badge" id="nav-findings-count" hidden></span>
+            </button>
+
+            <h2 class="nav-group nav-text">Frameworks</h2>
+            <button class="nav-item" data-view="iso27001" title="ISO 27001:2022">
+                <i class="ph-light ph-shield-check"></i><span class="nav-text">ISO 27001:2022</span>
+            </button>
+            <button class="nav-item" data-view="iso27701" title="ISO 27701:2025">
+                <i class="ph-light ph-lock-key"></i><span class="nav-text">ISO 27701:2025</span>
+            </button>
+            <button class="nav-item" data-view="soa" title="Statement of Applicability">
+                <i class="ph-light ph-file-text"></i><span class="nav-text">Applicability (SoA)</span>
+            </button>
+
+            <h2 class="nav-group nav-text">Governance</h2>
+            <button class="nav-item" data-view="ai-governance" title="AI Governance">
+                <img src="assets/lightbulb.svg" alt=""><span class="nav-text">AI Governance</span>
+            </button>
+            <button class="nav-item" data-view="privacy-hub" title="Privacy Hub">
+                <i class="ph-light ph-user-circle"></i><span class="nav-text">Privacy Hub</span>
+            </button>
+            <button class="nav-item" data-view="vendor-risk" title="Vendor Risk">
+                <img src="assets/bank.svg" alt=""><span class="nav-text">Vendor Risk</span>
+            </button>
+        </div>
+
+        <button class="nav-item nav-footer" data-view="data-ingestion" title="Data Ingestion">
+            <i class="ph-light ph-tray-arrow-down"></i><span class="nav-text">Data Ingestion</span>
+        </button>
+    </nav>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="app-main" id="app-main">
+        <!-- ===== TOP BAR ===== -->
+        <header class="topbar">
+            <button class="icon-button" id="nav-toggle" aria-label="Toggle side menu" aria-controls="sidebar">
+                <img src="assets/burger.svg" alt="">
+            </button>
+            <label class="search">
+                <img src="assets/search.svg" alt="">
+                <input type="search" id="grc-search" placeholder="Search ISO 27001 controls" aria-label="Search ISO 27001 controls">
+            </label>
+
+            <div class="topbar-actions">
+                <span class="connection" id="backend-status-badge" role="status"><span class="connection-dot"></span>Connecting</span>
+                <select class="field field-compact" id="role-switcher" aria-label="Acting role">
+                    <option value="Admin">Admin</option>
+                    <option value="Control Owner">Control Owner</option>
+                    <option value="Auditor">Auditor (read-only)</option>
+                </select>
+                <button class="button" id="btn-view-audit-trail" title="Audit trail">
+                    <i class="ph-light ph-clock-counter-clockwise"></i><span class="button-label">Audit trail</span>
+                </button>
+                <div class="dropdown">
+                    <button class="button" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Export">
+                        <i class="ph-light ph-export"></i><span class="button-label">Export</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item" id="btn-export-csv">Controls ledger (CSV)</button></li>
+                        <li><button class="dropdown-item" id="btn-export-oscal">OSCAL catalog (JSON)</button></li>
+                        <li><button class="dropdown-item" id="btn-export-soa">Statement of Applicability (Markdown)</button></li>
+                    </ul>
+                </div>
+                <button class="button button-primary" id="btn-trigger-sync" title="Run checks">
+                    <i class="ph-light ph-arrows-clockwise"></i><span class="button-label">Run checks</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" tabindex="-1">
+            <div class="page-bar">
+                <h1 class="breadcrumb-trail">
+                    <img src="assets/crumb.svg" alt="" class="flip"><span>Aegis GRC</span>
+                    <img src="assets/crumb.svg" alt="" class="flip"><strong id="page-title">Overview</strong>
+                    <img src="assets/crumb-active.svg" alt="" class="flip">
+                </h1>
+                <div class="pager">
+                    <button class="square-button" id="view-home" aria-label="Go to overview"><img src="assets/menu.svg" alt=""></button>
+                    <button class="square-button" id="view-prev" aria-label="Previous page"><img src="assets/arrow-right.svg" alt="" class="flip"></button>
+                    <button class="square-button" id="view-next" aria-label="Next page"><img src="assets/arrow-right.svg" alt=""></button>
+                </div>
+            </div>
+
+            <!-- ===== OVERVIEW ===== -->
+            <div class="view-pane" id="pane-overview">
+                <section class="kpi-grid" aria-label="Key figures">
+                    <article class="kpi kpi-gold">
+                        <span class="kpi-icon"><i class="ph-fill ph-shield-check"></i></span>
+                        <div class="kpi-name">Assurance<small>ISO 27001</small></div>
+                        <div class="kpi-figure"><span id="metric-compliance-pct">0%</span><small id="metric-compliance-note"></small></div>
+                        <div class="sparkline" id="spark-compliance"></div>
+                    </article>
+                    <article class="kpi kpi-indigo">
+                        <span class="kpi-icon"><i class="ph-fill ph-list-checks"></i></span>
+                        <div class="kpi-name">Controls<small>Both frameworks</small></div>
+                        <div class="kpi-figure"><span id="metric-active-controls">0</span><small id="metric-controls-note"></small></div>
+                        <div class="sparkline" id="spark-controls"></div>
+                    </article>
+                    <article class="kpi kpi-teal">
+                        <span class="kpi-icon"><i class="ph-fill ph-chart-line-down"></i></span>
+                        <div class="kpi-name">Elevated risk<small>Residual 12 or more</small></div>
+                        <div class="kpi-figure"><span id="metric-residual-risk">0</span><small id="metric-residual-note"></small></div>
+                        <div class="sparkline" id="spark-residual"></div>
+                    </article>
+                    <article class="kpi kpi-sky">
+                        <span class="kpi-icon"><i class="ph-fill ph-warning"></i></span>
+                        <div class="kpi-name">Open gaps<small>Not passing</small></div>
+                        <div class="kpi-figure"><span id="metric-open-gaps">0</span><small id="metric-gaps-note"></small></div>
+                        <div class="sparkline" id="spark-gaps"></div>
+                    </article>
+                </section>
+
+                <section class="panel board">
+                    <div class="board-chart">
+                        <div class="panel-head">
+                            <h2>Control risk<small>inherent to residual</small></h2>
+                            <button class="button button-primary button-small" id="btn-open-ledger">View table</button>
+                        </div>
+                        <dl class="stat-strip">
+                            <div class="stat-lead"><dt class="visually-hidden">Average residual score</dt><dd id="chart-average">0</dd></div>
+                            <div><dt>avg residual</dt><dd class="stat-trend" id="chart-reduction"></dd></div>
+                            <div><dt>Highest</dt><dd id="chart-highest">0</dd></div>
+                            <div><dt>Lowest</dt><dd id="chart-lowest">0</dd></div>
+                            <div><dt>Score 12+</dt><dd id="chart-elevated">0</dd></div>
+                            <div class="chart-legend"><span class="key-passed">Passing</span><span class="key-gap">Open gap</span></div>
+                        </dl>
+                        <div class="tabs" id="chart-tabs" role="group" aria-label="Filter chart by theme">
+                            <button class="active" data-theme="ALL" aria-pressed="true">All</button>
+                            <button data-theme="Organizational" aria-pressed="false">Organizational</button>
+                            <button data-theme="People" aria-pressed="false">People</button>
+                            <button data-theme="Physical" aria-pressed="false">Physical</button>
+                            <button data-theme="Technological" aria-pressed="false">Technological</button>
+                        </div>
+                        <div class="range-chart" id="risk-chart"></div>
+                    </div>
+
+                    <div class="board-list">
+                        <div class="panel-head">
+                            <h2 class="marked">Remediation Queue</h2>
+                            <button class="icon-button" id="queue-sort" aria-label="Reverse the queue order"><img src="assets/sort.svg" alt=""></button>
+                        </div>
+                        <div class="queue" id="sidebar-gaps-container"></div>
+                    </div>
+                </section>
+
+                <section class="split">
+                    <div class="panel">
+                        <div class="panel-head"><h2 class="marked">Latest Activities</h2></div>
+                        <div class="tabs" id="activity-tabs" role="group" aria-label="Filter activities">
+                            <button class="active" data-group="all" aria-pressed="true">All</button>
+                            <button data-group="checks" aria-pressed="false">Checks</button>
+                            <button data-group="controls" aria-pressed="false">Controls</button>
+                            <button data-group="records" aria-pressed="false">Records</button>
+                        </div>
+                        <table class="data-table activity-table">
+                            <thead><tr><th style="width: 34%;">Date</th><th>Detail</th><th class="text-end" style="width: 24%;">Target</th></tr></thead>
+                            <tbody id="activity-rows"></tbody>
+                        </table>
+                        <div class="pagination-bar" id="activity-pages"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2 class="marked">Evidence Vault</h2>
+                            <button class="button button-small" id="btn-evidence-trail">Audit trail</button>
+                        </div>
+                        <div class="evidence-list" id="evidence-vault-container"></div>
+                    </div>
+                </section>
+
+                <section class="split">
+                    <div class="panel">
+                        <div class="panel-head"><h2 class="marked">Risk Matrix<small>controls by inherent score</small></h2></div>
+                        <div class="panel-body matrix">
+                            <span class="matrix-y">Likelihood</span>
+                            <div class="matrix-grid" id="grid-5x5-container"></div>
+                            <span class="matrix-x">Impact</span>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2 class="marked">Framework Coverage<small>ISO 27001</small></h2></div>
+                        <div class="panel-body coverage">
+                            <div class="ring">
+                                <svg width="180" height="180" viewBox="0 0 120 120" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="ring-gradient" x1="0" y1="1" x2="1" y2="0">
+                                            <stop offset="0.25" stop-color="#0043ff"/><stop offset="1" stop-color="#a370f1"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="ring-track" cx="60" cy="60" r="48"/>
+                                    <circle class="ring-value" id="progress-circle" cx="60" cy="60" r="48" pathLength="100"/>
+                                </svg>
+                                <div class="ring-label"><strong id="framework-percent">0%</strong><span>passing</span></div>
+                            </div>
+                            <dl class="coverage-list" id="coverage-list"></dl>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== ISO 27001 CONTROLS ===== -->
+            <section class="panel view-pane d-none" id="pane-iso27001">
+                <div class="panel-head">
+                    <h2 class="marked">ISO/IEC 27001:2022 Controls<small id="ledger-count"></small></h2>
+                </div>
+                <div class="tabs" id="theme-tabs" role="group" aria-label="Filter controls by theme">
+                    <button class="active" data-theme="ALL" aria-pressed="true">All</button>
+                    <button data-theme="Organizational" aria-pressed="false">A.5 Organizational</button>
+                    <button data-theme="People" aria-pressed="false">A.6 People</button>
+                    <button data-theme="Physical" aria-pressed="false">A.7 Physical</button>
+                    <button data-theme="Technological" aria-pressed="false">A.8 Technological</button>
+                </div>
+                <div class="filter-banner" id="filter-banner" hidden>
+                    <span id="filter-banner-text"></span>
+                    <button class="button button-small" id="filter-clear-btn">Clear filters</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 46%;">Control</th><th style="width: 15%;">Owner</th><th style="width: 17%;">Evidence source</th>
+                                <th style="width: 11%;">Status</th><th style="width: 11%;">Risk score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grc-controls-container"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== ISO 27701 PRIVACY ===== -->
+            <section class="panel view-pane d-none" id="pane-iso27701">
+                <div class="panel-head"><h2 class="marked">ISO/IEC 27701:2025 Privacy Controls</h2></div>
+                <p class="panel-note">The 2025 edition is a management system of its own, with Clauses 4 to 10 and a separate privacy risk assessment. It replaces the 2019 extension, whose certificates expire in October 2028.</p>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 48%;">Clause or control</th><th style="width: 15%;">Role</th><th style="width: 15%;">Owner</th>
+                                <th style="width: 11%;">Status</th><th style="width: 11%;">Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pims-controls-container"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== STATEMENT OF APPLICABILITY ===== -->
+            <section class="panel view-pane d-none" id="pane-soa">
+                <div class="panel-head"><h2 class="marked">Statement of Applicability<small>changes save when you leave a field</small></h2></div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 9%;">ID</th><th style="width: 26%;">Control</th><th style="width: 15%;">Applicable</th>
+                                <th style="width: 38%;">Justification</th><th style="width: 12%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="soa-table-container"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== RISK REGISTER ===== -->
+            <section class="panel view-pane d-none" id="pane-risk-register">
+                <div class="panel-head">
+                    <h2 class="marked">Risk Register<small>likelihood × impact, reduced by control effectiveness</small></h2>
+                    <button class="button button-primary button-small" id="btn-add-risk">Log risk</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 9%;">ID</th><th style="width: 29%;">Risk</th><th style="width: 15%;">Category</th><th style="width: 12%;">Inherent</th>
+                                <th style="width: 12%;">Control</th><th style="width: 11%;">Treatment</th><th style="width: 12%;">Residual</th>
+                            </tr>
+                        </thead>
+                        <tbody id="risks-table-container"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== FAIR SIMULATION ===== -->
+            <section class="panel view-pane d-none" id="pane-fair-sim">
+                <div class="panel-head"><h2 class="marked">FAIR Risk Simulation<small>10,000 simulated years</small></h2></div>
+                <dl class="stat-strip">
+                    <div class="stat-lead"><dt>Average yearly loss</dt><dd id="fair-mean-ale">$0</dd></div>
+                    <div><dt>Best 10% of years</dt><dd id="fair-p10">$0</dd></div>
+                    <div><dt>Median year</dt><dd id="fair-median">$0</dd></div>
+                    <div><dt>90% value at risk</dt><dd id="fair-p90-var">$0</dd></div>
+                </dl>
+                <form class="panel-body form-row" id="fair-form">
+                    <label>Threat events per year<input class="field" type="number" id="fair-param-tef" value="12" min="0" step="any" required></label>
+                    <label>Control strength (%)<input class="field" type="number" id="fair-param-strength" value="75" min="0" max="100" step="any" required></label>
+                    <label>Likely loss per event ($)<input class="field" type="number" id="fair-param-loss" value="120000" min="0" step="any" required></label>
+                    <button class="button button-primary" id="btn-run-fair">Run simulation</button>
+                </form>
+                <div class="panel-body">
+                    <h3>Simulated years by total loss</h3>
+                    <div class="histogram" id="fair-histogram"></div>
+                    <div class="histogram-axis"><span>$0</span><span id="fair-hist-max"></span></div>
+                </div>
+            </section>
+
+            <!-- ===== AI GOVERNANCE ===== -->
+            <section class="panel view-pane d-none" id="pane-ai-governance">
+                <div class="panel-head"><h2 class="marked">AI System Inventory<small>ISO/IEC 42001 and EU AI Act</small></h2></div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 32%;">System</th><th style="width: 19%;">Model type</th><th style="width: 19%;">EU AI Act tier</th>
+                                <th style="width: 16%;">Human oversight</th><th style="width: 14%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ai-systems-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== PRIVACY HUB ===== -->
+            <div class="view-pane d-none" id="pane-privacy-hub">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2 class="marked">Data Subject Requests<small>30-day deadline</small></h2>
+                        <button class="button button-primary button-small" id="btn-add-dsar">Log request</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 13%;">ID</th><th style="width: 17%;">Person</th><th style="width: 24%;">Request</th><th style="width: 11%;">Received</th>
+                                    <th style="width: 12%;">Due</th><th style="width: 11%;">Status</th><th style="width: 12%;">Assigned to</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dsar-table-container"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2 class="marked">Processing Activities<small>Article 30 record</small></h2></div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 22%;">Activity</th><th style="width: 13%;">Department</th><th style="width: 12%;">Role</th>
+                                    <th style="width: 19%;">Lawful basis</th><th style="width: 15%;">Retention</th><th style="width: 19%;">Cross-border transfer</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ropa-table-container"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== VENDOR RISK ===== -->
+            <section class="panel view-pane d-none" id="pane-vendor-risk">
+                <div class="panel-head"><h2 class="marked">Vendor Risk<small>supplier controls A.5.19 to A.5.22</small></h2></div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Vendor</th><th style="width: 17%;">Category</th><th style="width: 15%;">Tier</th><th style="width: 10%;">SIG score</th>
+                                <th style="width: 16%;">Certifications</th><th style="width: 11%;">DPA</th><th style="width: 11%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendor-table-container"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== AUDIT FINDINGS ===== -->
+            <section class="panel view-pane d-none" id="pane-findings">
+                <div class="panel-head"><h2 class="marked">Audit Findings<small>root causes and corrective actions</small></h2></div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 9%;">ID</th><th style="width: 27%;">Finding</th><th style="width: 13%;">Severity</th>
+                                <th style="width: 27%;">Root cause and action</th><th style="width: 11%;">Due</th><th style="width: 13%;">Owner</th>
+                            </tr>
+                        </thead>
+                        <tbody id="findings-table-container"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== DATA INGESTION ===== -->
+            <section class="panel view-pane d-none" id="pane-data-ingestion">
+                <div class="panel-head">
+                    <h2 class="marked">Data Ingestion<small>maps findings to ISO 27001 controls</small></h2>
+                    <div class="panel-actions">
+                        <button class="button button-small" id="btn-load-sample-csv">Load 50 real CVEs</button>
+                        <button class="button button-small" id="btn-export-ingested-report" disabled>Export report</button>
+                    </div>
+                </div>
+                <div class="panel-body ingest">
+                    <label class="dropzone" id="dropzone-csv">
+                        <i class="ph-light ph-cloud-arrow-up"></i>
+                        <span><strong>Drop a CSV file here</strong><small>or click to choose one</small></span>
+                        <input type="file" id="ingest-file-upload" accept=".csv" class="visually-hidden">
+                    </label>
+                    <form class="ingest-single" id="ingest-form">
+                        <label for="ingest-text-input">Or describe one finding</label>
+                        <div>
+                            <input type="text" id="ingest-text-input" class="field" placeholder="S3 bucket with customer data is public" required>
+                            <button class="button button-primary" id="btn-analyze-single">Analyze</button>
+                        </div>
+                    </form>
+                </div>
+                <dl class="stat-strip" id="ingest-summary-row" hidden>
+                    <div class="stat-lead"><dt>Findings</dt><dd id="stat-ingest-total">0</dd></div>
+                    <div><dt>Inherent 12+</dt><dd id="stat-ingest-high">0</dd></div>
+                    <div><dt>Control gaps</dt><dd id="stat-ingest-gaps">0</dd></div>
+                    <div><dt>Residual under 12</dt><dd id="stat-ingest-safe">0</dd></div>
+                </dl>
+                <div class="table-scroll">
+                    <table class="data-table" id="table-ingest-results">
+                        <thead>
+                            <tr>
+                                <th style="width: 12%;">ID</th><th style="width: 22%;">Finding</th><th style="width: 15%;">Predicted control</th><th style="width: 10%;">Inherent</th>
+                                <th style="width: 12%;">Control gap</th><th style="width: 10%;">Residual</th><th style="width: 19%;">Next step</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ingest-table-body">
+                            <tr><td colspan="7" class="empty">Nothing analyzed yet. Load the sample CVEs or drop a CSV file above.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer class="page-footer">Aegis GRC prototype. Aligned with ISO/IEC 27001:2022, 27701:2025 and 42001:2023.</footer>
+    </div>
+
+    <!-- ===== DIALOGS ===== -->
+    <div class="modal fade" id="auditTrailModal" tabindex="-1" aria-labelledby="audit-title" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title marked" id="audit-title">Audit Trail<small>latest 50 entries</small></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="data-table audit-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 16%;">Time (UTC)</th><th style="width: 23%;">User</th><th style="width: 19%;">Action</th>
+                                <th style="width: 16%;">Target</th><th style="width: 26%;">SHA-256 entry hash</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-trail-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="recordModal" tabindex="-1" aria-labelledby="record-form-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="record-form">
+                <div class="modal-header">
+                    <h2 class="modal-title marked" id="record-form-title"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="record-form-fields"></div>
+                <div class="modal-footer"><button type="submit" class="button button-primary">Save</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-area">
+        <div class="toast" role="status" aria-live="polite" aria-atomic="true" id="grc-toast" data-bs-delay="4500">
+            <div class="toast-body">
+                <div><strong id="toast-title"></strong><span id="toast-message"></span></div>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip-card" id="tooltip" role="status"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="motion.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

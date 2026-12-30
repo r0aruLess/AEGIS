@@ -1,0 +1,53 @@
+{
+  "artifact_id": "EVD-20261123-205726-TERRAFORM_IAC_AUDIT",
+  "check_id": "TERRAFORM_IAC_AUDIT",
+  "timestamp": "2026-11-23T15:27:26.123662+00:00",
+  "status": "WARNING",
+  "summary": "Terraform Shift-Left scan completed across 1 files. Total findings: 3.",
+  "sha256_fingerprint": "07a28f7ce8ecfae300d9fae4d943ee192d20c9b2c6a83c07b3efb7f47e8a5cf5",
+  "verified_by": "Terraform IaC Compliance Scanner",
+  "telemetry": {
+    "iac_framework": "Terraform (AWS Provider)",
+    "scan_results": {
+      "status": "WARNING",
+      "findings_count": 3,
+      "findings": [
+        {
+          "file": "main.tf",
+          "rule_id": "AEGIS-TF-RULE-01",
+          "severity": "HIGH",
+          "title": "Unrestricted Ingress to Sensitive Port 22",
+          "control_id": "A.8.20",
+          "remediation": "Restrict CIDR block for port 22 to authorized VPN or VPC boundaries."
+        },
+        {
+          "file": "main.tf",
+          "rule_id": "AEGIS-TF-RULE-01",
+          "severity": "HIGH",
+          "title": "Unrestricted Ingress to Sensitive Port 5432",
+          "control_id": "A.8.20",
+          "remediation": "Restrict CIDR block for port 5432 to authorized VPN or VPC boundaries."
+        },
+        {
+          "file": "main.tf",
+          "rule_id": "AEGIS-TF-RULE-02",
+          "severity": "MEDIUM",
+          "title": "S3 Bucket 'legacy_analytics_temp' Missing Server-Side Encryption Configuration",
+          "control_id": "A.8.24",
+          "remediation": "Attach an 'aws_s3_bucket_server_side_encryption_configuration' resource with AES-256 or KMS."
+        }
+      ],
+      "files_evaluated": [
+        "main.tf"
+      ]
+    },
+    "controls_evaluated": [
+      "A.8.9",
+      "A.8.20",
+      "A.8.24",
+      "A.5.9",
+      "A.5.23"
+    ],
+    "status": "WARNING"
+  }
+}

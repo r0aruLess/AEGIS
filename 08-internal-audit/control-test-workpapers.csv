@@ -1,0 +1,9 @@
+Workpaper_ID,Control_ID,Theme,Testing_Method,Sample_Size,Observations_and_Results,Deficiency_Flag,Auditor_Sign_Off
+WP-01,A.5.15,Organizational,Sample Inspection,25 User Accounts,All 25 sampled users possessed manager approval tickets in Jira; least privilege enforced,No Deficiency,Lead GRC Analyst
+WP-02,A.5.18,Organizational,Re-performance,20 Terminations,3 contractor accounts remained active 72h post-termination due to webhook failure,MNC-01 Identified,Lead GRC Analyst
+WP-03,A.8.5,Technological,System Inspection,150 Accounts,100% of workforce accounts enforce Okta FIDO2 WebAuthn; zero active SMS or password-only bypasses,No Deficiency,Head of Infrastructure
+WP-04,A.8.8,Technological,Automated Scan,12 EKS Clusters,Weekly Trivy and AWS Inspector scans operational; all Critical CVEs patched within 7-day SLA,No Deficiency,Head of Infrastructure
+WP-05,A.8.13,Technological,Test Re-performance,1 Drill,Automated snapshot restore timed out due to VPC security group misconfiguration,mNC-01 Identified,Head of Infrastructure
+WP-06,A.8.20,Technological,Configuration Audit,15 Security Groups,Zero instances of 0.0.0.0/0 ingress to port 5432 or 22; database strictly in private subnets,No Deficiency,Head of Infrastructure
+WP-07,A.8.24,Technological,KMS Key Review,8 KMS Keys,All S3 buckets and Aurora DB enforce AES-256 KMS CMK with automated annual rotation enabled,No Deficiency,Head of Infrastructure
+WP-08,A.8.28,Technological,Repository Inspection,10 GitHub Repos,Mandatory 2-person code review and blocking CodeQL static analysis enforced on main branch,No Deficiency,Lead GRC Analyst

@@ -1,0 +1,11 @@
+Iteration_Bucket,Simulated_Annual_Loss_USD,Unmitigated_Probability_Density,Mitigated_Probability_Density
+Bucket_01_$0_to_$50k,25000,0.08,0.28
+Bucket_02_$50k_to_$100k,75000,0.12,0.32
+Bucket_03_$100k_to_$150k,125000,0.18,0.22
+Bucket_04_$150k_to_$200k,175000,0.19,0.10
+Bucket_05_$200k_to_$250k,225000,0.15,0.05
+Bucket_06_$250k_to_$300k,275000,0.11,0.02
+Bucket_07_$300k_to_$400k,350000,0.09,0.01
+Bucket_08_$400k_to_$500k,450000,0.05,0.00
+Bucket_09_$500k_to_$750k,625000,0.02,0.00
+Bucket_10_Above_$750k,850000,0.01,0.00

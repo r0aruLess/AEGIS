@@ -1,0 +1,9 @@
+# GitHub Linguist language tracking rules
+*.py linguist-detectable=true
+*.py linguist-language=Python
+
+# Exclude generated datasets and lockfiles from language percentage stats
+*.json linguist-vendored=true
+*.csv linguist-vendored=true
+*.lock linguist-vendored=true
+uv.lock linguist-vendored=true

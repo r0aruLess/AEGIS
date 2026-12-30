@@ -1,0 +1,9 @@
+Risk_ID,Asset_At_Risk,Threat_Description,Inherent_Likelihood,Inherent_Impact,Inherent_Score,Inherent_Risk_Tier,Mitigating_Control_ID,Mitigating_Control_Name,Control_Status,Control_Effectiveness_Pct,Residual_Likelihood,Residual_Impact,Residual_Score,Residual_Risk_Tier,Risk_Treatment_Strategy,Risk_Owner
+RSK-01,AST-01 Aurora PostgreSQL,Ransomware infection and production database extortion,4,5,20,Critical,A.8.7,Protection against malware,PASSED,75%,2,3,6,Medium,Mitigate,SecOps & Incident Response Lead
+RSK-02,AST-04 Okta Identity,Privileged credential harvesting via targeted spear-phishing,4,5,20,Critical,A.8.5,Secure authentication,PASSED,75%,2,3,6,Medium,Mitigate,IT Operations & Identity Lead
+RSK-03,AST-02 S3 Compliance Vault,Accidental public S3 bucket exposure via IAM or Terraform drift,4,4,16,High,A.8.20,Networks security,PASSED,75%,2,3,6,Medium,Mitigate,DevSecOps Engineer
+RSK-04,AST-05 GitHub Enterprise,Source code exfiltration or backdoor injection via malicious PR,3,4,12,High,A.8.28,Secure coding,PASSED,75%,2,3,6,Medium,Mitigate,Application Security Engineer
+RSK-05,AST-07 Corporate Laptops,Lost or stolen remote worker laptop containing cached session tokens,3,3,9,Medium,A.8.1,User endpoint devices,PASSED,75%,2,2,4,Low,Mitigate,IT Operations & Identity Lead
+RSK-06,AST-01 Aurora PostgreSQL,Catastrophic database corruption without timely RTO recovery,3,5,15,High,A.8.13,Information backup,WARNING,35%,2,4,8,Medium,Mitigate,Head of Infrastructure & SRE
+RSK-07,Third-Party Vendors,Subprocessor data breach leading to enterprise customer PII leak,3,4,12,High,A.5.19,Supplier relationships,PASSED,75%,2,3,6,Medium,Transfer,Lead GRC Analyst
+RSK-08,AST-01 Aurora PostgreSQL,Regulatory penalty under GDPR/DPDP for retention failure,3,4,12,High,A.8.10,Information deletion,WARNING,35%,2,3,6,Medium,Mitigate,Data Protection Officer (DPO)
